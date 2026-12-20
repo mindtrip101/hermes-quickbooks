@@ -1,3 +1,5 @@
+import pytest
+
 from hermes_qbo.oauth import OAuthError
 from hermes_qbo.service import ConnectorError
 from hermes_qbo.tenants import Tenant
@@ -20,18 +22,16 @@ def test_production_execute_held_even_when_env_is_production(fake):
     )
     action_id = staged["data"]["action"]["id"]
     connector.operator_decide(action_id, decision="approved", user="operator")
-    try:
+    with pytest.raises(ConnectorError) as exc:
         connector.operator_execute(action_id, user="operator")
-        assert False
-    except ConnectorError as exc:
-        assert exc.code == "production_writes_held"
+    assert exc.value.code == "production_writes_held"
     assert backend.post_count == 0
 
 
 def test_second_tenant_cannot_reuse_same_realm(fake):
     connector, _, _ = fake
     tokens = connector.tokens.load("company_a")
-    try:
+    with pytest.raises(OAuthError) as exc:
         connector.oauth.import_tokens(
             "company_b",
             realm_id=tokens.realm_id,
@@ -39,9 +39,7 @@ def test_second_tenant_cannot_reuse_same_realm(fake):
             refresh_token="bbb",
             environment="production",
         )
-        assert False
-    except OAuthError as exc:
-        assert exc.code == "realm_in_use"
+    assert exc.value.code == "realm_in_use"
 
 
 def test_import_tokens_stores_public_status_only(fake):

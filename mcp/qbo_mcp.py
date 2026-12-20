@@ -7,9 +7,9 @@ import os
 import urllib.error
 import urllib.request
 
+from mcp import types
 from mcp.server import Server
 from mcp.server.stdio import stdio_server
-from mcp import types
 
 BASE = os.environ.get("QBO_BASE", "http://127.0.0.1:14112")
 AGENT = os.environ.get("QBO_AGENT_ID", "")

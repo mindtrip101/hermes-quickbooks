@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -18,7 +18,7 @@ class AuditLog:
 
     def write(self, record: dict[str, Any]) -> None:
         record = dict(record)
-        record.setdefault("ts", datetime.now(timezone.utc).isoformat())
+        record.setdefault("ts", datetime.now(UTC).isoformat())
         line = json.dumps(redact(record), separators=(",", ":"), default=str)
         lowered = line.lower()
         for needle in ("access_token", "refresh_token", "client_secret"):

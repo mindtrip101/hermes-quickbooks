@@ -19,7 +19,7 @@ Implements the [QuickBooks Online Accounting API](https://developer.intuit.com/a
 
 **Out of scope:** Intuit Payments (cards), Payroll, Commerce, and Sales Order (not in the public Accounting API). LLM-initiated production writes stay gated.
 
-Full mapping: [docs/INTUIT_API.md](docs/INTUIT_API.md). Agent playbook: [skills/hermes-quickbooks/SKILL.md](skills/hermes-quickbooks/SKILL.md). Hermes wiring: [docs/HERMES.md](docs/HERMES.md).
+Full mapping: [docs/INTUIT_API.md](docs/INTUIT_API.md). OAuth 2.0 setup, scopes, and token rotation: [docs/OAUTH_FLOW.md](docs/OAUTH_FLOW.md). Agent playbook: [skills/hermes-quickbooks/SKILL.md](skills/hermes-quickbooks/SKILL.md). Hermes wiring: [docs/HERMES.md](docs/HERMES.md).
 
 ## Requirements
 
@@ -123,18 +123,21 @@ docker compose up -d --build
 curl -sS http://127.0.0.1:14112/health
 ```
 
-Run tests without Docker:
+Run lint and offline tests without Docker (no Intuit credentials, no live API calls):
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements-dev.txt
-pytest -q
+ruff check src tests mcp
+pytest
 ```
+
+GitHub Actions runs the same checks on pull requests. See [docs/OAUTH_FLOW.md](docs/OAUTH_FLOW.md) for sandbox OAuth and the mocked test policy.
 
 ## 4. Connect QuickBooks (browser OAuth)
 
-Never send your Intuit password to Hermes or to this connector. Authorization happens in **your browser**.
+Never send your Intuit password to Hermes or to this connector. Authorization happens in **your browser**. Full OAuth 2.0 detail (scopes, redirect URIs, token rotation, sandbox dry-run) is in [docs/OAUTH_FLOW.md](docs/OAUTH_FLOW.md).
 
 ### Sandbox (Development keys)
 

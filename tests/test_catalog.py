@@ -5,7 +5,7 @@ from hermes_qbo.catalog import TOOL_NAMES, TOOLS
 def test_tool_schemas_are_objects():
     assert "qbo_health" in TOOL_NAMES
     assert "qbo_create_invoice_draft" in TOOLS
-    for name, spec in TOOLS.items():
+    for spec in TOOLS.values():
         schema = spec["schema"]
         assert schema["type"] == "object"
         assert schema.get("additionalProperties") is False
