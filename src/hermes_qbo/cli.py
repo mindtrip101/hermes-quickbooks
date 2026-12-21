@@ -6,9 +6,9 @@ import json
 import os
 import sys
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
-from urllib.error import HTTPError
 
 BASE = os.environ.get("QBO_BASE", "http://127.0.0.1:14112")
 

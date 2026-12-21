@@ -1,3 +1,5 @@
+import pytest
+
 from hermes_qbo.oauth import OAuthError
 
 
@@ -12,15 +14,13 @@ def test_authorize_url_includes_state_and_accounting_scope(fake):
 
 def test_invalid_state_rejected(fake):
     connector, _, _ = fake
-    try:
+    with pytest.raises(OAuthError) as exc:
         connector.oauth.exchange_code(code="abc", state="nope", realm_id="realm-1")
-        assert False
-    except OAuthError as exc:
-        assert exc.code == "invalid_state"
+    assert exc.value.code == "invalid_state"
 
 
 def test_refresh_persists_rotated_refresh_token(fake):
-    connector, _, settings = fake
+    connector, _, _ = fake
     tokens = connector.tokens.load("company_a")
     assert tokens.refresh_token == "refresh-aaa"
     tokens.access_expires_at = 1

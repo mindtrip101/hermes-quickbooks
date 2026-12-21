@@ -5,7 +5,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -71,7 +71,7 @@ class ApprovalStore:
         estimated_impact: str | None = None,
         requestid: str | None = None,
     ) -> dict[str, Any]:
-        now = datetime.now(timezone.utc).isoformat()
+        now = datetime.now(UTC).isoformat()
         action_id = str(uuid.uuid4())
         requestid = requestid or action_id.replace("-", "")[:50]
         with self._lock, self._connect() as conn:
@@ -160,7 +160,7 @@ class ApprovalStore:
                 SET status = ?, executed_ts = ?, qbo_object_id = ?, result_json = ?
                 WHERE id = ?
                 """,
-                (status, datetime.now(timezone.utc).isoformat(), qbo_object_id, json.dumps(result), action_id),
+                (status, datetime.now(UTC).isoformat(), qbo_object_id, json.dumps(result), action_id),
             )
             conn.commit()
         return self.get(action_id)

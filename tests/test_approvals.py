@@ -1,6 +1,6 @@
 import pytest
 
-from hermes_qbo.service import ConnectorError
+from hermes_qbo.approvals import ApprovalError
 
 
 def test_draft_does_not_post(fake):
@@ -24,7 +24,7 @@ def test_agent_cannot_approve_own_request(fake):
         arguments={"customer_id": "1", "line_amount": 10},
     )
     action_id = staged["data"]["action"]["id"]
-    with pytest.raises(Exception):
+    with pytest.raises(ApprovalError):
         connector.operator_decide(action_id, decision="approved", user="hermes-operator")
     assert connector.approvals.get(action_id)["status"] == "pending"
     assert backend.post_count == 0
